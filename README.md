@@ -3,7 +3,7 @@
 Deploy MCP server — make already-built software live, under bounded human authority.
 
 Implements the executor side of the [Human Agency Protocol](https://humanagencyprotocol.org)
-`deploy@0.12` profile. Backend: **GitHub Actions**.
+`deploy@0.13` profile (older versions work the same way). Backend: **GitHub Actions**.
 
 ## What it does
 
