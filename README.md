@@ -46,8 +46,8 @@ never authors or builds anything.
 ## Two properties that are easy to lose
 
 **1. `release` declares `ticket_id`** (HAP v0.7 wire vocabulary — was
-`receipt_id`). That declaration is what makes a Suveren gateway inject the
-ticket it just minted. Remove it and the pipeline has nothing to verify — the
+`receipt_id`). That declaration is what makes Suveren's gateway pass on the
+ticket the Authority Server signed for this call. Remove it and the pipeline has nothing to verify — the
 chain quietly degrades to an unproven release. The tool refuses to dispatch
 when the field is missing, so the failure is loud. `release` forwards the
 value to the downstream GitHub Actions workflow as that workflow's
@@ -89,13 +89,13 @@ naming a different commit blocks the release — never the gate. So a staged
 build behind SSO or a password releases normally; nothing here needs to fetch
 it. Two things it does not do: it does not prove the artifact commit was
 authored by the official build (an attestation does that), and it does not
-verify repository, environment or pipeline (those live in the receipt's private
+verify repository, environment or pipeline (those live in the ticket's private
 execution context — see the protocol's forward ledger).
 
 ## The pipeline must verify
 
 Dispatching is not the control point — anyone with repository write access can
-dispatch a workflow. **The workflow itself must check the receipt** before
+dispatch a workflow. **The workflow itself must check the ticket** before
 serving anything:
 
 ```yaml
@@ -108,7 +108,7 @@ on:
 
 jobs:
   verify:            # signature, action is a release, freshness,
-                     # and that the receipt BINDS THIS BUILD
+                     # and that the ticket BINDS THIS BUILD
     ...
   release:
     needs: verify
@@ -138,14 +138,14 @@ jobs:
           ref: ${{ inputs.sha }}   # the APPROVED commit, not the branch head
 ```
 
-Building the branch head instead of `inputs.sha` means a receipt for one commit
-can ship another — and the receipt still verifies, certifying something false.
-That is worse than having no receipt at all.
+Building the branch head instead of `inputs.sha` means a ticket for one commit
+can ship another — and the ticket still verifies, certifying something false.
+That is worse than having no ticket at all.
 
 ## Limits, stated plainly
 
 - This server dispatches; it does not hold the deploy credentials the pipeline
-  uses. The boundary is the receipt requirement, not the whole path.
+  uses. The boundary is the ticket requirement, not the whole path.
 - GitHub returns no run id from a dispatch, so the run is matched by workflow
   and creation time. Best-effort: it reports no run rather than guessing wrong.
 
