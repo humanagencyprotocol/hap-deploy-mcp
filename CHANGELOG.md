@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Security: zod 3.25.76 → 4.6.7. zod 3 is affected by GHSA-mrhx-c7xc-m3w5 (memory exhaustion while validating oversized constrained input, fixed only in 4.6.6) and has no fixed 3.x. `@modelcontextprotocol/sdk` now `^1.32.2` (the version that takes zod 4).
+- Tool schemas in `tools/list` (now produced by zod 4's own JSON Schema output instead of zod-to-json-schema): same properties, types, descriptions and required lists; keys come in a different order, and objects no longer say `"additionalProperties": false`. Unknown arguments were and still are stripped, not refused.
+- Also: lockfile refreshed with `npm audit fix` (no major bumps).
+
 ## 0.5.1
 
 - Fix: start when launched through the package bin symlink. 0.5.0 compared `import.meta.url` with `file://${argv[1]}`; under `node_modules/.bin` (how the Suveren gateway starts connectors) that never matched and the process exited silently, so Deploy (GitHub) could not start ("Connection closed").
